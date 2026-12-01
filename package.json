@@ -1,0 +1,22 @@
+{
+  "name": "bento-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "半价便当 · Bento Map — 面向在日留学生的 LBS 实时折扣食品信息平台（第一阶段前端 MVP + 数据库设计）",
+  "keywords": ["lbs", "discount-food", "japan", "student", "postgis"],
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "python -m http.server 5173",
+    "serve": "python -m http.server 5173",
+    "test": "node test/smoke.mjs && node test/dom-contract.mjs && node test/html-check.mjs",
+    "test:logic": "node test/smoke.mjs",
+    "test:dom": "node test/dom-contract.mjs",
+    "test:html": "node test/html-check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

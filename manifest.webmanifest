@@ -1,0 +1,19 @@
+{
+  "name": "Bento Map — 半价便当 · 折扣食品地图",
+  "short_name": "Bento Map",
+  "description": "面向在日留学生的 LBS 实时折扣食品信息平台",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f5",
+  "theme_color": "#e5342a",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23e5342a'/%3E%3Ctext x='256' y='350' font-size='270' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'%3E%E5%8D%8A%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

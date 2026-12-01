@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#e5342a" />
+<meta name="description" content="Bento Map — 面向在日留学生的实时半价便当 · 折扣食品地图" />
+<title>半价便当 · Bento Map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e5342a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E5%8D%8A%3C/text%3E%3C/svg%3E" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div class="device">
+  <div class="app" id="app">
+
+    <!-- ============ 顶部栏 ============ -->
+    <header class="appbar">
+      <div class="appbar__row">
+        <div class="brand">
+          <span class="brand__logo" aria-hidden="true">半</span>
+          <div class="brand__text">
+            <strong class="brand__title">Bento Map</strong>
+            <span class="brand__sub" data-i18n="brand.tagline">附近半价便当</span>
+          </div>
+        </div>
+        <div class="appbar__actions">
+          <button class="icon-btn" id="btn-location" type="button" data-i18n-aria="area.useGeo" data-i18n-title="area.useGeo" aria-label="use my location" title="locate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A9.01 9.01 0 0013 3.06V1h-2v2.06A9.01 9.01 0 003.06 11H1v2h2.06A9.01 9.01 0 0011 20.94V23h2v-2.06A9.01 9.01 0 0020.94 13H23v-2h-2.06zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg>
+          </button>
+          <button class="icon-btn icon-btn--lang" id="btn-lang" type="button" aria-label="language" title="言語 / Language">
+            <span id="btn-lang-label">中</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="searchbar">
+        <svg class="searchbar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18a8 8 0 116.32-3.1l4.4 4.4-1.42 1.42-4.4-4.4A7.96 7.96 0 0110 18zm0-2a6 6 0 100-12 6 6 0 000 12z"/></svg>
+        <input id="input-search" type="search" autocomplete="off" data-i18n-placeholder="home.searchPlaceholder" placeholder="搜索附近超市 / 便当" />
+        <button class="searchbar__clear" id="btn-clear-search" type="button" hidden aria-label="clear">✕</button>
+      </div>
+
+      <div class="appbar__meta">
+        <button class="locate-chip" id="btn-area" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>
+          <span id="area-label">岡山駅前</span>
+          <span class="locate-chip__caret">▾</span>
+        </button>
+        <span class="live-dot" id="live-dot" data-state="offline">
+          <i></i><span data-i18n="home.liveOff">连接中…</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ============ 视图区 ============ -->
+    <main class="views" id="views">
+
+      <!-- ---------- 首页：地图 / 列表 ---------- -->
+      <section class="view is-active" id="view-home" aria-label="home">
+        <div class="controls">
+          <div class="chips chips--radius" id="radius-chips" role="group" aria-label="radius"></div>
+          <div class="segmented" id="home-segment" role="tablist">
+            <button class="segmented__btn is-active" data-mode="map" role="tab" type="button">
+              <span data-i18n="home.tabMap">地图</span>
+            </button>
+            <button class="segmented__btn" data-mode="list" role="tab" type="button">
+              <span data-i18n="home.tabList">列表</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mapwrap" id="mapwrap">
+          <div class="map" id="map" role="application" aria-label="map">
+            <!-- 单一地图引擎：OpenStreetMap 瓦片（见 js/map.js） -->
+            <div class="map-tiles" id="map-tiles"></div>
+            <div class="map-rings" id="map-rings"></div>
+            <div class="map-me" id="map-me">
+              <span class="map-me__pulse"></span>
+              <span class="map-me__dot"></span>
+            </div>
+            <div class="map-markers" id="map-markers"></div>
+
+            <div class="map__zoom">
+              <button type="button" id="btn-zoom-in" aria-label="zoom in">＋</button>
+              <button type="button" id="btn-zoom-out" aria-label="zoom out">－</button>
+              <button type="button" id="btn-recenter" aria-label="recenter">◎</button>
+            </div>
+
+            <div class="map__legend">
+              <span class="lg"><i class="dot dot--red"></i><span data-i18n="legend.half">半价及以上</span></span>
+              <span class="lg"><i class="dot dot--orange"></i><span data-i18n="legend.other">其他折扣</span></span>
+              <span class="lg"><i class="dot dot--gray"></i><span data-i18n="legend.none">暂无折扣</span></span>
+            </div>
+
+            <div class="map__scale" id="map-scale">3 km</div>
+
+            <div class="map__credit">
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="list-head">
+          <h2 data-i18n="home.nearbyTitle">附近折扣食品</h2>
+          <div class="list-head__right">
+            <span class="counter" id="home-count">0</span>
+            <span class="updated" id="home-updated" data-i18n="home.updatedIdle">—</span>
+          </div>
+        </div>
+        <div class="cards" id="home-cards"></div>
+        <p class="empty" id="home-empty" hidden data-i18n="home.empty">当前范围内暂无折扣信息，试试扩大搜索范围。</p>
+      </section>
+
+      <!-- ---------- 折扣列表 ---------- -->
+      <section class="view" id="view-deals" aria-label="deals">
+        <div class="controls controls--stack">
+          <div class="chips" id="category-chips" role="group" aria-label="category"></div>
+          <div class="controls__row">
+            <label class="select">
+              <span data-i18n="deals.sort">排序</span>
+              <select id="sort-select">
+                <option value="distance" data-i18n="sort.distance">距离最近</option>
+                <option value="discount" data-i18n="sort.discount">折扣最高</option>
+                <option value="recent" data-i18n="sort.recent">最新更新</option>
+                <option value="price" data-i18n="sort.price">价格最低</option>
+              </select>
+            </label>
+            <button class="toggle" id="toggle-fifty" type="button" aria-pressed="false">
+              <span class="toggle__box" aria-hidden="true"></span>
+              <span data-i18n="deals.onlyHalf">只看半价</span>
+            </button>
+          </div>
+        </div>
+        <div class="list-head">
+          <h2 data-i18n="deals.title">折扣列表</h2>
+          <span class="counter" id="deals-count">0</span>
+        </div>
+        <div class="cards" id="deals-cards"></div>
+        <p class="empty" id="deals-empty" hidden data-i18n="home.empty">当前范围内暂无折扣信息，试试扩大搜索范围。</p>
+      </section>
+
+      <!-- ---------- 通知 ---------- -->
+      <section class="view" id="view-alerts" aria-label="alerts">
+        <div class="panel">
+          <div class="panel__head">
+            <h2 data-i18n="alerts.settingsTitle">通知条件</h2>
+            <span class="badge badge--muted" data-i18n="alerts.stage1">第一阶段 · 站内通知</span>
+          </div>
+
+          <label class="switch-row">
+            <span>
+              <strong data-i18n="alerts.enable">开启通知</strong>
+              <small data-i18n="alerts.enableHint">符合条件的折扣出现时提醒我</small>
+            </span>
+            <span class="switch"><input type="checkbox" id="notify-enabled" checked /><i></i></span>
+          </label>
+
+          <div class="field">
+            <div class="field__label"><span data-i18n="alerts.radius">搜索距离</span><b id="out-radius">1 km</b></div>
+            <input type="range" id="notify-radius" min="500" max="5000" step="500" value="1000" />
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span data-i18n="alerts.minDiscount">最低折扣比例</span><b id="out-discount">50%</b></div>
+            <input type="range" id="notify-discount" min="10" max="90" step="5" value="50" />
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span data-i18n="alerts.category">商品类别</span></div>
+            <div class="chips chips--sm" id="notify-categories" role="group" aria-label="notify category"></div>
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span data-i18n="alerts.stores">指定店铺</span></div>
+            <div class="chips chips--sm" id="notify-stores" role="group" aria-label="notify store"></div>
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span data-i18n="alerts.hours">通知时间段</span><b id="out-hours">00:00 - 23:00</b></div>
+            <div class="range-pair">
+              <input type="number" id="notify-hour-from" min="0" max="23" value="0" aria-label="from" />
+              <span>—</span>
+              <input type="number" id="notify-hour-to" min="0" max="23" value="23" aria-label="to" />
+            </div>
+          </div>
+        </div>
+
+        <div class="list-head">
+          <h2 data-i18n="alerts.listTitle">通知记录</h2>
+          <button class="link-btn" id="btn-mark-read" type="button" data-i18n="alerts.markAllRead">全部已读</button>
+        </div>
+        <ul class="notices" id="notice-list"></ul>
+        <p class="empty" id="alerts-empty" hidden data-i18n="alerts.emptyList">还没有通知。开启通知后，符合条件的折扣会出现在这里。</p>
+
+        <div class="panel panel--flat">
+          <p class="fineprint" data-i18n="alerts.pushNote">浏览器推送（Web Push）将根据设备兼容性与用户授权情况在后续版本开放。</p>
+        </div>
+      </section>
+
+      <!-- ---------- 我的 ---------- -->
+      <section class="view" id="view-me" aria-label="me">
+        <div class="profile">
+          <div class="avatar" aria-hidden="true">留</div>
+          <div class="profile__text">
+            <strong id="me-name">Guest ゲスト</strong>
+            <small id="me-sub" data-i18n="me.guestHint">未登录 · 数据仅保存在本机</small>
+          </div>
+          <button class="ghost-btn" type="button" id="btn-signin" data-i18n="me.signin">登录</button>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title" data-i18n="me.langTitle">界面语言</h2>
+          <div class="lang-list" id="lang-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title" data-i18n="me.reportsTitle">我提交的信息</h2>
+          <ul class="mini-list" id="my-reports"></ul>
+          <p class="fineprint" data-i18n="me.reportsEmpty">还没有提交记录。地图右下角的 «＋» 可以上报新的折扣。</p>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title" data-i18n="me.mapTitle">地图</h2>
+          <dl class="kv">
+            <div class="kv__row"><dt data-i18n="me.mapSourceLabel">地图来源</dt><dd data-i18n="me.mapOsmLabel">OpenStreetMap（开源 · 免 Key）</dd></div>
+            <div class="kv__row"><dt data-i18n="me.mapTilesLabel">瓦片配置</dt><dd>js/config.js</dd></div>
+          </dl>
+          <p class="fineprint" data-i18n="me.mapNote">瓦片地址与署名在 js/config.js 的 osm 段配置；日本境内建议换成国土地理院「地理院タイル」（同样免费免 Key）。</p>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title" data-i18n="me.statsTitle">本机数据</h2>
+          <dl class="stats">
+            <div><dt data-i18n="me.statStores">收录店铺</dt><dd id="stat-stores">0</dd></div>
+            <div><dt data-i18n="me.statItems">有效折扣</dt><dd id="stat-items">0</dd></div>
+            <div><dt data-i18n="me.statRadius">搜索范围</dt><dd id="stat-radius">3 km</dd></div>
+          </dl>
+        </div>
+
+        <div class="panel panel--flat">
+          <h2 class="panel__title" data-i18n="me.aboutTitle">关于</h2>
+          <p class="fineprint" data-i18n="me.aboutText">Bento Map 是面向在日留学生的折扣食品信息平台。折扣信息由用户上传与人工采集，未经核实的条目会标注来源，请以店内实际情况为准。</p>
+          <p class="fineprint" data-i18n="me.legalText">示例数据仅用于功能演示，不代表任何商家的官方信息。</p>
+          <button class="link-btn" type="button" id="btn-reset" data-i18n="me.reset">清除本机数据</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ 底部导航 ============ -->
+    <nav class="tabbar" id="tabbar" role="tablist">
+      <button class="tab is-active" data-tab="home" role="tab" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>
+        <span data-i18n="nav.map">地图</span>
+      </button>
+      <button class="tab" data-tab="deals" role="tab" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H4a2 2 0 00-2 2v2h2v9a1 1 0 001 1h14a1 1 0 001-1V9h2V7a2 2 0 00-2-2zm-4.7 10.7L8.3 8.7 9.7 7.3l7 7-1.4 1.4zM9 10.2a1.1 1.1 0 110-2.2 1.1 1.1 0 010 2.2zm6 6.8a1.1 1.1 0 110-2.2 1.1 1.1 0 010 2.2z"/></svg>
+        <span data-i18n="nav.deals">折扣</span>
+      </button>
+      <button class="tab" data-tab="alerts" role="tab" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.2 2.2 0 002.2-2.2H9.8A2.2 2.2 0 0012 22zm7-5.6V11a7 7 0 10-14 0v5.4L3 18.4V19h18v-.6l-2-2.6z"/></svg>
+        <span data-i18n="nav.alerts">通知</span>
+        <i class="tab__badge" id="tab-alert-badge" hidden>0</i>
+      </button>
+      <button class="tab" data-tab="me" role="tab" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+        <span data-i18n="nav.me">我的</span>
+      </button>
+    </nav>
+
+    <button class="fab" id="fab-report" type="button" aria-label="report">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ============ 底部弹层 ============ -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet__backdrop" data-sheet-close></div>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head">
+      <h2 id="sheet-title"></h2>
+      <button class="icon-btn" type="button" data-sheet-close aria-label="close">✕</button>
+    </div>
+    <div class="sheet__body" id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="toast-host" id="toast-host" aria-live="polite"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/map.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
